@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The buildings that keep going cold</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="scrolly">
+  <div class="sticky">
+    <div id="map" role="region" aria-label="Map of NYCHA buildings colored by number of no-heat outages"></div>
+    <div class="legend" id="legend"></div>
+    <div class="explore-bar" id="exploreBar" hidden>
+      <input id="search" list="devList" placeholder="Search a development" aria-label="Search a development">
+      <datalist id="devList"></datalist>
+      <div class="seg" role="group" aria-label="Borough"><span class="btns" id="boroBtns"></span></div>
+      <div class="seg" role="group" aria-label="Show buildings with at least">
+        <span>At least</span>
+        <span class="btns chips"><button data-min="1" class="on">1</button><button data-min="2">2</button><button data-min="5">5</button><button data-min="10">10</button></span>
+        <span>outages</span>
+      </div>
+    </div>
+    <aside class="card" id="card" hidden aria-live="polite"></aside>
+  </div>
+
+  <!-- STORY STEPS: edit the text freely. data-* attributes control the camera:
+       center="lon,lat"  zoom  pitch (tilt, 0-60)  bearing (rotation)  min = show buildings with at least this many outages
+       highlight = building ids (development#-building#) shown in full color while every other building fades
+       hood = fade every building outside neighborhoods whose name starts with this text -->
+  <div class="steps">
+    <header class="head">
+      <h1>The buildings that keep going cold</h1>
+      <p class="dek">When a whole NYCHA building loses heat, the housing authority opens a work order.
+        Five winters of those records, obtained through a public records request, show which buildings lose heat again and again.</p>
+      <p class="byline">By Amanda Fernandez</p>
+    </header>
+
+    <section class="step" data-center="-73.93,40.77" data-zoom="11.2" data-pitch="50" data-bearing="-20" data-min="1">
+      <p class="figure" data-stat="work_orders"></p>
+      <p>work orders for building-wide heat outages, opened by NYCHA between October 2020 and November 2025.</p>
+      <p>Every NYCHA building is drawn here. Each time one lost heat, it gets another slab, so the tallest stacks are the buildings that went cold most often. Buildings that never lost heat lie flat.</p>
+    </section>
+
+    <section class="step step-boro" data-center="-73.92,40.74" data-zoom="10.9" data-pitch="45" data-bearing="-10" data-min="1">
+      <h2>Brooklyn had the most outages. Queens and Staten Island had few.</h2>
+      <div class="boro-table" id="boroTable"></div>
+      <p class="note">Share of each borough's NYCHA buildings that lost heat at least once.</p>
+    </section>
+
+    <section class="step" data-center="-73.93,40.78" data-zoom="11.4" data-pitch="55" data-bearing="-25" data-min="5">
+      <p>Most of those buildings lost heat once or twice.</p>
+      <p>But <b class="n" data-stat="repeat5"></b> buildings lost heat five times or more, and <b class="n" data-stat="repeat10"></b> lost it ten times or more. None of them are in Queens or Staten Island.</p>
+    </section>
+
+    <section class="step" data-center="-73.9745,40.7247" data-zoom="16.3" data-pitch="58" data-bearing="-28" data-min="1" data-highlight="18-4,18-5">
+      <h2>Riis Houses, Lower East Side</h2>
+      <p>Riis had 119 outage work orders across its buildings, the most in Manhattan, in every heat season in the records.</p>
+      <p>Two buildings on the FDR Drive, <b class="hot">018.04</b> and <b class="hot">018.05</b>, lost heat 17 times each.</p>
+    </section>
+
+    <section class="step" data-center="-74.0075,40.6765" data-zoom="16.2" data-pitch="58" data-bearing="25" data-min="1" data-highlight="79-19">
+      <h2>Red Hook West, Brooklyn</h2>
+      <p>Building <b class="hot">079.19</b>, with 162 apartments on Dwight and Columbia Streets, lost heat 14 times between November 2020 and February 2025.</p>
+    </section>
+
+    <section class="step" data-center="-73.8607,40.8605" data-zoom="15.6" data-pitch="55" data-bearing="-15" data-min="1">
+      <h2>Pelham Parkway, Bronx</h2>
+      <p>No development had more outage work orders than Pelham Parkway: 223 across its 23 buildings, starting in November 2021.</p>
+    </section>
+
+    <section class="step" data-center="-73.9675,40.7915" data-zoom="15.1" data-pitch="55" data-bearing="-29" data-min="1" data-hood="Upper West Side" data-highlight="178-16">
+      <h2>The Upper West Side</h2>
+      <p>The neighborhood has 80 NYCHA buildings. 48 lost heat at least once, with 113 outage work orders between them.</p>
+      <p>Most were in the WSUR Brownstones, 36 small buildings off Central Park West: 88 work orders, but from just 13 breakdowns, some knocking out heat in up to 19 buildings at once.
+        <b class="hot">32 West 91st Street</b> lost heat six times, more than any other building in the neighborhood.</p>
+      <p>Amsterdam Houses, 13 buildings near Lincoln Center, had none.</p>
+    </section>
+
+    <section class="step step-explore" data-center="-73.93,40.77" data-zoom="11.2" data-pitch="50" data-bearing="-20" data-min="1" data-explore="true">
+      <h2>Explore the map</h2>
+      <p>Pick a borough or search for a development, filter by number of outages, and click any building to see its history.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="method">
+  <h2>About the data</h2>
+  <div class="cols">
+    <div><h3>Source</h3><p>NYCHA work orders for building-wide no-heat outages, obtained through FOIL request LS-2025-1421613
+      (October 2020 to November 2025). One work order is opened per building, so a single breakdown can affect several buildings.
+      Duplicate work orders that appeared in two of NYCHA's files were counted once.</p></div>
+    <div><h3>Buildings and boroughs</h3><p>Outlines and roof heights come from NYC Open Data's Building Footprints, matched to NYCHA's
+      development and building numbers through NYCHA Residential Addresses. <span data-stat-text="mapped_share"></span> of work orders could be
+      mapped; the rest are in developments missing from the city's list, most likely converted to private management (PACT/RAD).
+      Boroughs are where each building stands. NYCHA's own records file Staten Island buildings under Queens.</p></div>
+    <div><h3>What this doesn't show</h3><p>How long outages lasted. NYCHA's end-time field may record when a ticket was closed
+      rather than when heat came back, so durations are not used. Seasons run October to May; 2025-26 includes October and November 2025 only.</p></div>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script>
+  // Use Mapbox when a token is set in config.js, otherwise MapLibre (open-source, no token needed)
+  (function () {
+    const useMapbox = !!(window.MAPBOX_TOKEN && window.MAPBOX_TOKEN.startsWith("pk."));
+    const css = document.createElement("link"); css.rel = "stylesheet";
+    const js = document.createElement("script");
+    if (useMapbox) {
+      css.href = "https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.css";
+      js.src = "https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.js";
+    } else {
+      css.href = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css";
+      js.src = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js";
+    }
+    document.head.appendChild(css);
+    js.onload = () => { const a = document.createElement("script"); a.src = "app.js?v=" + Date.now(); /* always load the latest version */ document.body.appendChild(a); };
+    document.body.appendChild(js);
+  })();
+</script>
+</body>
+</html>

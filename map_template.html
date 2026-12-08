@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NYCHA no-heat outages by building, 2020–2025</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root { --ink:#191919; --muted:#666; --line:#e3e3e3; --surface:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color:var(--ink); display:flex; height:100vh; }
+  aside { width:380px; flex:none; overflow-y:auto; padding:22px 22px 40px; border-right:1px solid var(--line); background:var(--surface); }
+  #map { flex:1; }
+  h1 { font-size:20px; line-height:1.25; margin:0 0 8px; }
+  .dek { color:var(--muted); margin:0 0 16px; }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px; }
+  .stat { border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .stat b { display:block; font-size:22px; line-height:1.1; }
+  .stat span { color:var(--muted); font-size:12px; }
+  .controls { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  .controls label { font-size:12px; color:var(--muted); display:flex; flex-direction:column; gap:4px; }
+  select { font:inherit; padding:5px 8px; border:1px solid #ccc; border-radius:6px; background:#fff; color:var(--ink); }
+  .legend { display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin:6px 0 18px; font-size:12px; color:var(--ink); }
+  .legend i { display:inline-block; border-radius:50%; border:1.5px solid #fff; box-shadow:0 0 0 1px #ccc; vertical-align:middle; margin-right:5px; }
+  h2 { font-size:14px; margin:20px 0 8px; }
+  ol.top { padding-left:20px; margin:0; }
+  ol.top li { margin-bottom:6px; cursor:pointer; }
+  ol.top li:hover span.n { text-decoration:underline; }
+  ol.top small { color:var(--muted); }
+  table { border-collapse:collapse; width:100%; font-size:12px; }
+  th, td { text-align:left; padding:4px 6px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; }
+  td.num, th.num { text-align:right; }
+  details { margin-top:8px; }
+  summary { cursor:pointer; color:var(--ink); font-weight:600; font-size:13px; }
+  .note { color:var(--muted); font-size:12px; margin-top:16px; }
+  .leaflet-popup-content { font-size:13px; line-height:1.4; margin:12px 14px; min-width:230px; }
+  .leaflet-popup-content h3 { margin:0 0 2px; font-size:15px; }
+  .pop-sub { color:var(--muted); margin-bottom:8px; }
+  .pop-dates { max-height:140px; overflow-y:auto; border-top:1px solid var(--line); margin-top:8px; padding-top:6px; font-size:12px; }
+  .bars { display:flex; align-items:flex-end; gap:3px; height:40px; margin-top:6px; }
+  .bars div { flex:1; background:#257de0; border-radius:2px 2px 0 0; min-height:1px; }
+  .bars-labels { display:flex; gap:3px; font-size:9px; color:var(--muted); }
+  .bars-labels span { flex:1; text-align:center; }
+  @media (max-width: 800px) { body { flex-direction:column; } aside { width:100%; height:45vh; border-right:0; border-bottom:1px solid var(--line); } }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Which NYCHA buildings keep losing heat?</h1>
+  <p class="dek">Building-wide no-heat outages in NYCHA developments, <span id="range"></span>. Each circle is one building. Bigger and darker means more outages. Click a building for its history.</p>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="controls">
+    <label>Show buildings with at least
+      <select id="minOut">
+        <option value="1">1 outage</option>
+        <option value="2">2 outages</option>
+        <option value="5" selected>5 outages</option>
+        <option value="10">10 outages</option>
+      </select>
+    </label>
+    <label>Borough
+      <select id="boro"><option value="">All boroughs</option></select>
+    </label>
+  </div>
+
+  <div class="legend" id="legend"></div>
+
+  <h2>Buildings with the most outages</h2>
+  <ol class="top" id="top"></ol>
+
+  <h2>Not on the map</h2>
+  <p class="note" style="margin-top:0">Some developments aren't in the city's current NYCHA address list, most likely because they moved to private management (PACT/RAD). Their buildings with 3+ outages:</p>
+  <details><summary id="unmappedSummary"></summary>
+    <table id="unmapped"><thead><tr><th>Development</th><th>Bldg</th><th class="num">Outages</th></tr></thead><tbody></tbody></table>
+  </details>
+
+  <p class="note">Source: NYCHA FOIL request LS-2025-1421613 (work orders with Problem Code NOHEAT). Building locations from NYC Open Data, "NYCHA Residential Addresses." One outage = one NYCHA work order for one building. Seasons run October to May. 2025-26 covers Oct–Nov 2025 only.</p>
+</aside>
+<div id="map" role="region" aria-label="Map of NYCHA buildings by number of no-heat outages"></div>
+
+<script>
+const POINTS = __POINTS__;
+const UNMAPPED = __UNMAPPED__;
+const STATS = __STATS__;
+
+// Ordinal blue ramp: more outages = darker and bigger
+const CLASSES = [
+  { min: 10, label: "10+",  color: "#0e3d7e", r: 11 },
+  { min: 5,  label: "5–9",  color: "#1b64be", r: 8 },
+  { min: 2,  label: "2–4",  color: "#338ced", r: 5.5 },
+  { min: 1,  label: "1",    color: "#84b9f3", r: 4 },
+];
+const cls = n => CLASSES.find(c => n >= c.min);
+const fmt = n => n.toLocaleString("en-US");
+
+document.getElementById("range").textContent = `${STATS.start} to ${STATS.end}`;
+document.getElementById("stats").innerHTML = `
+  <div class="stat"><b>${fmt(STATS.work_orders)}</b><span>no-heat work orders</span></div>
+  <div class="stat"><b>${fmt(STATS.buildings)}</b><span>buildings affected</span></div>
+  <div class="stat"><b>${fmt(STATS.repeat5)}</b><span>buildings lost heat 5+ times</span></div>
+  <div class="stat"><b>${fmt(STATS.repeat10)}</b><span>buildings lost heat 10+ times</span></div>`;
+document.getElementById("legend").innerHTML = "<span>Outages:</span>" + CLASSES.slice().reverse().map(c =>
+  `<span><i style="width:${c.r*2}px;height:${c.r*2}px;background:${c.color}"></i>${c.label}</span>`).join("");
+
+const map = L.map("map", { preferCanvas: true }).setView([40.73, -73.93], 11);
+L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+  attribution: "Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors", maxZoom: 16 }).addTo(map);
+L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {
+  maxZoom: 16, pane: "overlayPane" }).addTo(map);
+
+const SEASONS = ["2020-21","2021-22","2022-23","2023-24","2024-25","2025-26"];
+function popupHtml(p) {
+  const max = Math.max(...SEASONS.map(s => p.by_season[s] || 0));
+  const bars = SEASONS.map(s => `<div title="${s}: ${p.by_season[s]||0}" style="height:${((p.by_season[s]||0)/max)*100}%"></div>`).join("");
+  return `<h3>${p.development}, building ${p.building}</h3>
+    <div class="pop-sub">${p.address}<br>${p.neighborhood || ""}, ${p.borough} · ${fmt(p.units)} apartments</div>
+    <b>${p.outages} no-heat outage${p.outages>1?"s":""}</b> in ${p.seasons} season${p.seasons>1?"s":""}
+    <div class="bars">${bars}</div>
+    <div class="bars-labels">${SEASONS.map(s=>`<span>${s.slice(2)}</span>`).join("")}</div>
+    <div class="pop-dates"><b>Outage dates</b><br>${p.dates.join("<br>")}</div>`;
+}
+
+// Draw fewest-outage buildings first so repeat buildings sit on top
+const markers = POINTS.slice().sort((a,b) => a.outages - b.outages).map(p => {
+  const c = cls(p.outages);
+  const m = L.circleMarker([p.lat, p.lon], { radius: c.r, color: "#fff", weight: 1.5, fillColor: c.color, fillOpacity: 0.9 });
+  m.bindTooltip(`<b>${p.development}</b>, bldg ${p.building}<br>${p.outages} outage${p.outages>1?"s":""}`, { direction: "top", offset: [0, -c.r] });
+  m.bindPopup(() => popupHtml(p), { maxWidth: 300 });
+  m.data = p;
+  return m;
+});
+const layer = L.layerGroup().addTo(map);
+
+const boros = [...new Set(POINTS.map(p => p.borough))].sort();
+document.getElementById("boro").innerHTML += boros.map(b => `<option>${b}</option>`).join("");
+
+function render() {
+  const min = +document.getElementById("minOut").value;
+  const boro = document.getElementById("boro").value;
+  layer.clearLayers();
+  const shown = markers.filter(m => m.data.outages >= min && (!boro || m.data.borough === boro));
+  shown.forEach(m => layer.addLayer(m));
+  const top = shown.slice().sort((a,b) => b.data.outages - a.data.outages).slice(0, 12);
+  document.getElementById("top").innerHTML = top.map((m, i) =>
+    `<li data-i="${markers.indexOf(m)}"><span class="n">${m.data.development}, bldg ${m.data.building}</span> <b>${m.data.outages}</b><br><small>${m.data.address} · ${m.data.borough}</small></li>`).join("");
+  document.querySelectorAll("#top li").forEach(li => li.onclick = () => {
+    const m = markers[+li.dataset.i]; map.flyTo(m.getLatLng(), 16); setTimeout(() => m.openPopup(), 600);
+  });
+}
+document.getElementById("minOut").onchange = render;
+document.getElementById("boro").onchange = render;
+render();
+map.fitBounds(L.latLngBounds(POINTS.map(p => [p.lat, p.lon])), { padding: [20, 20] });
+
+document.getElementById("unmappedSummary").textContent = `${UNMAPPED.length} buildings (show table)`;
+document.querySelector("#unmapped tbody").innerHTML = UNMAPPED.map(u =>
+  `<tr><td>${u.development}<br><small style="color:#666">${u.borough}</small></td><td>${u.building}</td><td class="num">${u.outages}</td></tr>`).join("");
+</script>
+</body>
+</html>

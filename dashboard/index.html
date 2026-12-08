@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NYCHA Heat Outages Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE   work: a newsroom data tool
+   IDEA    a building lookup sheet: one row per NYCHA building, its outage record beside it
+   PICTURE the table itself, with an inline bar for each building's FOIL count, and the selected building's history
+   COLOUR  white, ink, one dark red for outages, grey for unclear records
+   TYPE    Archivo throughout, condensed for figures
+   LAYOUT  laptop: controls across the top, table left (2/3), sticky detail right (1/3); phone: stacked */
+:root { --bg: #fff; --ink: #111; --muted: #5a5a5a; --rule: #dcdcdc; --soft: #f4f4f4; --red: #b3000c; --grey: #9a9a9a; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font: 15px/1.45 "Archivo", "Helvetica Neue", Arial, sans-serif; overflow-x: clip; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 28px max(16px, 3vw) 60px; }
+h1 { font-size: 40px; font-weight: 800; font-stretch: 85%; letter-spacing: -0.02em; line-height: 1.05; margin: 0 0 8px; }
+.lede { max-width: 760px; margin: 0 0 14px; font-size: 16px; }
+.live-line { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding: 10px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); font-size: 14px; }
+.live-line a { color: var(--red); font-weight: 700; }
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(10em, 1fr)); gap: 16px; margin: 18px 0 22px; }
+.figs div { border-left: 1px solid var(--rule); padding-left: 12px; }
+.figs strong { display: block; font-size: 34px; font-weight: 800; font-stretch: 80%; line-height: 1; font-variant-numeric: tabular-nums; }
+.figs span { font-size: 13px; color: var(--muted); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 12px; }
+#q { font-family: inherit; font-size: 16px; border: 1px solid var(--ink); padding: 9px 11px; width: min(380px, 100%); border-radius: 0; }
+.seg { display: flex; }
+.seg button { font-family: inherit; font-weight: 600; font-size: 14px; border: 1px solid var(--ink); background: var(--bg); color: var(--ink); height: 40px; padding: 0 11px; cursor: pointer; }
+.seg button + button { border-left: 0; }
+.seg button.on { background: var(--ink); color: var(--bg); }
+.controls label { display: flex; gap: 6px; align-items: center; font-size: 14px; cursor: pointer; }
+.controls input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--ink); }
+button:focus-visible, input:focus-visible, tr:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.count { font-size: 13px; color: var(--muted); margin-left: auto; }
+.main { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font-size: 13px; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--ink); padding: 6px 8px; white-space: nowrap; cursor: pointer; user-select: none; }
+th.num, td.num { text-align: right; }
+th[aria-sort] { color: var(--ink); }
+th[aria-sort=descending]::after { content: " ↓"; } th[aria-sort=ascending]::after { content: " ↑"; }
+td { padding: 7px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: var(--soft); }
+tbody tr.sel { background: #fbe9ea; }
+td .dev { font-weight: 700; } td .sub { color: var(--muted); font-size: 13px; }
+.barcell { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-variant-numeric: tabular-nums; }
+.barcell i { display: block; height: 10px; background: var(--red); }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.muted { color: var(--muted); }
+.more { margin: 14px 0; font-family: inherit; font-weight: 600; font-size: 14px; border: 1px solid var(--ink); background: var(--bg); padding: 9px 14px; cursor: pointer; }
+.empty { padding: 28px 8px; color: var(--muted); }
+aside { position: sticky; top: 16px; border: 1px solid var(--ink); padding: 18px; max-height: calc(100vh - 32px); overflow-y: auto; }
+aside h2 { font-size: 22px; font-weight: 800; font-stretch: 85%; line-height: 1.1; margin: 0 0 4px; }
+aside h3 { font-size: 13px; font-weight: 700; margin: 18px 0 8px; padding-top: 10px; border-top: 1px solid var(--rule); }
+aside .big { display: flex; gap: 20px; margin-top: 12px; }
+aside .big strong { display: block; font-size: 36px; font-weight: 800; font-stretch: 80%; line-height: 1; color: var(--red); }
+aside .big span { font-size: 13px; color: var(--muted); }
+.season { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; align-items: end; height: 70px; border-bottom: 1px solid var(--ink); padding-top: 16px; }
+.season div { background: var(--red); position: relative; }
+.season div span { position: absolute; bottom: 100%; left: 0; right: 0; text-align: center; font-size: 13px; }
+.slbl { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; text-align: center; font-size: 13px; color: var(--muted); padding-top: 3px; }
+.list { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.list li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--soft); }
+.list li.u { color: var(--grey); }
+.tag { font-size: 12px; border: 1px solid currentColor; padding: 0 4px; white-space: nowrap; }
+.dates { columns: 2; font-size: 13px; font-variant-numeric: tabular-nums; }
+.notes { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--ink); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; font-size: 14px; color: #222; }
+.notes h2 { font-size: 15px; margin: 0 0 6px; }
+.notes p { margin: 0 0 8px; }
+@media (max-width: 900px) {
+  .main { grid-template-columns: minmax(0, 1fr); }
+  aside { position: static; max-height: none; order: -1; }
+  .notes { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  h1 { font-size: 30px; }
+  .count { margin-left: 0; }
+  th.hide, td.hide { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>NYCHA heat outages, building by building</h1>
+  <p class="lede">Look up any NYCHA building to see how often it lost heat. The record combines NYCHA's own work orders, obtained through a public records request, with outages posted on NYCHA's outage site, collected every morning.</p>
+  <div class="live-line">
+    <span id="updated"></span>
+    <a href="https://my.nycha.info/Outages/Outages.aspx" target="_blank" rel="noopener">See outages happening now on NYCHA's site ↗</a>
+  </div>
+
+  <div class="figs" id="figs"></div>
+
+  <div class="controls">
+    <input id="q" type="search" placeholder="Search a development, address, neighborhood or building #" aria-label="Search buildings" autocomplete="off">
+    <div class="seg" id="boros" role="group" aria-label="Borough"></div>
+    <label><input type="checkbox" id="onlyHit" checked> Only buildings with outages</label>
+    <span class="count" id="count"></span>
+  </div>
+
+  <div class="main">
+    <div>
+      <div class="scroll">
+        <table>
+          <thead><tr>
+            <th data-k="dev">Building</th>
+            <th data-k="boro" class="hide">Borough</th>
+            <th data-k="foil" class="num">Work orders<br>2020–25</th>
+            <th data-k="liveN" class="num">Outage site<br>since Oct 2024</th>
+            <th data-k="last" class="num hide">Last heat<br>outage</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <button class="more" id="more" hidden>Show more</button>
+    </div>
+    <aside id="detail" aria-live="polite"></aside>
+  </div>
+
+  <section class="notes">
+    <div><h2>Work orders 2020–25</h2><p>NYCHA work orders for building-wide no-heat outages, October 2020 to November 2025, from FOIL request LS-2025-1421613. NYCHA opens one work order per building, so a single breakdown can produce several. Duplicates across NYCHA's files were removed.</p></div>
+    <div><h2>Outage site</h2><p>Heat outages posted on <a href="https://my.nycha.info/Outages/Outages.aspx" target="_blank" rel="noopener">NYCHA's outage site</a>, collected daily since October 2024. Reports for a single building are shown on that building; reports for a whole development or a section of one are shown on every building in it. The two sources overlap from October 2024 to November 2025 and count differently, so they are not added together.</p></div>
+    <div><h2>Records marked "service not recorded"</h2><p id="unclearNote"></p></div>
+  </section>
+</div>
+
+<script src="data.js"></script>
+<script>
+{
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = n => n.toLocaleString("en-US");
+const day = s => new Date(s.slice(0, 10) + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+const when = s => new Date(s.replace(" ", "T")).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+
+// Attach development-wide outage-site reports to each building in that development
+const devKey = s => s.toUpperCase().replace(/[^A-Z0-9]/g, "");
+const DEV = {};
+Object.entries(DEV_LIVE).forEach(([k, v]) => DEV[devKey(k)] = v);
+BUILDINGS.forEach(b => {
+  b.devLive = DEV[devKey(b.dev)] || [];
+  b.all = [...b.live, ...b.devLive].sort((x, y) => y.d.localeCompare(x.d));
+  b.liveN = b.all.filter(r => !r.u).length;
+  b.unclearN = b.all.length - b.liveN;
+  const sure = b.all.find(r => !r.u);  // most recent confirmed heat outage
+  const lastFoil = b.foil_dates.at(-1) || "", lastLive = sure ? sure.d.slice(0, 10) : "";
+  b.last = lastFoil > lastLive ? lastFoil : lastLive;
+  b.text = [b.dev, b.addr, b.hood, b.id, b.boro].join(" ").toLowerCase();
+});
+
+// Header figures
+document.getElementById("updated").textContent = `Outage site data through ${when(META.live_last)}`;
+const hit = BUILDINGS.filter(b => b.foil > 0).length;
+document.getElementById("figs").innerHTML = [
+  [fmt(META.foil_rows), "work orders for no-heat outages, 2020–25"],
+  [fmt(hit), "buildings lost heat at least once, 2020–25"],
+  [fmt(META.live_rows), "heat outages on NYCHA's site since Oct 2024"],
+  [fmt(BUILDINGS.length), "NYCHA buildings searchable"],
+].map(([v, l]) => `<div><strong>${v}</strong><span>${l}</span></div>`).join("");
+document.getElementById("unclearNote").textContent =
+  `Since ${day(META.unclear_since)}, the collector has saved NYCHA's outage reports without saying which service failed (heat, hot water, water, elevator or electric). ` +
+  `These ${fmt(META.unclear_rows)} reports appear in grey and are not counted as heat outages.`;
+
+// State
+const state = { q: "", boro: "All", onlyHit: true, sort: "foil", dir: -1, shown: 60, sel: null };
+const BOROS = ["All", "Bronx", "Brooklyn", "Manhattan", "Queens", "Staten Island"];
+const boroEl = document.getElementById("boros");
+boroEl.innerHTML = BOROS.map(b => `<button data-b="${b}" class="${b === "All" ? "on" : ""}">${b === "Staten Island" ? "SI" : b}</button>`).join("");
+boroEl.onclick = e => { const b = e.target.closest("button"); if (!b) return; state.boro = b.dataset.b; state.shown = 60;
+  boroEl.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); render(); };
+document.getElementById("q").oninput = e => { state.q = e.target.value.trim().toLowerCase(); state.shown = 60; render(); };
+document.getElementById("onlyHit").onchange = e => { state.onlyHit = e.target.checked; state.shown = 60; render(); };
+document.querySelectorAll("th[data-k]").forEach(th => th.onclick = () => {
+  const k = th.dataset.k; state.dir = state.sort === k ? -state.dir : (k === "dev" || k === "boro" ? 1 : -1); state.sort = k; render(); });
+document.getElementById("more").onclick = () => { state.shown += 100; render(); };
+
+function filtered() {
+  const words = state.q.split(/\s+/).filter(Boolean);
+  return BUILDINGS.filter(b =>
+    (state.boro === "All" || b.boro === state.boro) &&
+    (!state.onlyHit || b.foil > 0 || b.liveN > 0) &&
+    words.every(w => b.text.includes(w)))
+  .sort((a, b) => {
+    const x = a[state.sort], y = b[state.sort];
+    const c = typeof x === "number" ? x - y : String(x).localeCompare(String(y));
+    return c * state.dir || a.dev.localeCompare(b.dev) || a.id.localeCompare(b.id);
+  });
+}
+
+const tbody = document.getElementById("rows");
+const maxFoil = Math.max(...BUILDINGS.map(b => b.foil));
+function render() {
+  const list = filtered();
+  document.getElementById("count").textContent = `${fmt(list.length)} building${list.length === 1 ? "" : "s"}`;
+  document.querySelectorAll("th[data-k]").forEach(th => {
+    th.removeAttribute("aria-sort");
+    if (th.dataset.k === state.sort) th.setAttribute("aria-sort", state.dir < 0 ? "descending" : "ascending");
+  });
+  tbody.innerHTML = list.length ? list.slice(0, state.shown).map(b => `
+    <tr data-id="${esc(b.id)}" tabindex="0" class="${state.sel === b ? "sel" : ""}">
+      <td><span class="dev">${esc(b.dev)}</span> <span class="muted">${esc(b.id)}</span><div class="sub">${esc(b.addr || "Not on the city's current NYCHA list")}</div></td>
+      <td class="hide">${esc(b.boro)}</td>
+      <td class="num"><div class="barcell"><i style="width:${b.foil / maxFoil * 60}px"></i>${b.foil}</div></td>
+      <td class="num">${b.liveN}${b.unclearN ? ` <span class="muted">+${b.unclearN}</span>` : ""}</td>
+      <td class="num hide">${b.last ? day(b.last) : "–"}</td>
+    </tr>`).join("") : `<tr><td colspan="5" class="empty">No buildings match. Try a development name like “Riis”, a street, or a building number like 018.05.</td></tr>`;
+  document.getElementById("more").hidden = list.length <= state.shown;
+  if (!state.sel || !list.includes(state.sel)) select(list[0]);
+}
+tbody.onclick = e => { const tr = e.target.closest("tr[data-id]"); if (tr) select(BUILDINGS.find(b => b.id === tr.dataset.id), true); };
+tbody.onkeydown = e => { if (e.key === "Enter") tbody.onclick(e); };
+
+function select(b, scroll) {
+  state.sel = b || null;
+  tbody.querySelectorAll("tr").forEach(tr => tr.classList.toggle("sel", !!b && tr.dataset.id === b.id));
+  const el = document.getElementById("detail");
+  if (!b) { el.innerHTML = `<p class="muted">Pick a building to see its record.</p>`; return; }
+  const max = Math.max(...b.seasons, 1);
+  const liveItems = b.all.map(r => `<li class="${r.u ? "u" : ""}"><span>${when(r.d)}${r.p ? " · planned" : ""}</span>
+      <span>${r.h != null ? `back in ${r.h < 48 ? r.h + " h" : Math.round(r.h / 24) + " days"}` : ""}
+      <span class="tag">${r.u ? "service not recorded" : r.s === "Building" ? "this building" : r.s === "Sectional" ? "part of development" : "whole development"}</span></span></li>`).join("");
+  el.innerHTML = `
+    <h2>${esc(b.dev)}, building ${esc(b.id)}</h2>
+    <div class="muted">${esc(b.addr || "Not on the city's current NYCHA list")}${b.hood ? `<br>${esc(b.hood)}, ` : "<br>"}${esc(b.boro)}</div>
+    <div class="big"><div><strong>${b.foil}</strong><span>work orders 2020–25</span></div>
+      <div><strong>${b.liveN}</strong><span>outage-site reports since Oct 2024</span></div></div>
+    <h3>Work orders by heat season</h3>
+    <div class="season">${b.seasons.map(v => `<div style="height:${v / max * 100}%"><span>${v || ""}</span></div>`).join("")}</div>
+    <div class="slbl">${META.seasons.map(s => `<span>${s.slice(2)}</span>`).join("")}</div>
+    ${b.foil ? `<h3>Work order dates</h3><div class="dates">${b.foil_dates.map(day).join("<br>")}</div>` : ""}
+    <h3>On NYCHA's outage site</h3>
+    ${b.all.length ? `<ul class="list">${liveItems}</ul>` : `<p class="muted">No heat outages posted for this building or its development since October 2024.</p>`}`;
+  if (scroll && window.innerWidth <= 900) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+render();
+}
+</script>
+</body>
+</html>

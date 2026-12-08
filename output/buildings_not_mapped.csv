@@ -1,0 +1,141 @@
+development,borough,building,units,outages,seasons,first_outage,last_outage
+Claremont Parkway- Franklin Avenue,Bronx,334.01,44,9,2,2020-12-08,2023-02-01
+Bay View,Brooklyn,092.22,70,7,3,2021-04-15,2023-02-24
+Bay View,Brooklyn,092.23,70,7,3,2021-04-15,2023-02-24
+Bay View,Brooklyn,092.18,70,7,3,2021-04-15,2023-02-24
+Tapscott Street Rehab,Brooklyn,354.06,20,7,2,2021-01-14,2022-01-20
+Bay View,Brooklyn,092.12,70,6,2,2021-04-15,2023-02-24
+Claremont Parkway- Franklin Avenue,Bronx,334.03,116,6,3,2020-10-31,2023-04-02
+Robinson,Manhattan,241.01,189,5,3,2021-03-14,2024-04-18
+Samuel (City),Manhattan,377.10,19,5,3,2022-03-14,2024-02-16
+Bay View,Brooklyn,092.19,70,5,2,2022-01-12,2023-03-01
+Park Rock Rehab,Brooklyn,351.09,12,5,2,2021-11-12,2023-03-30
+Claremont Parkway- Franklin Avenue,Bronx,334.02,28,5,1,2021-02-03,2021-02-11
+Tapscott Street Rehab,Brooklyn,354.08,23,5,1,2022-11-21,2023-01-24
+Stuyvesant Gardens Ii,Brooklyn,333.01,150,4,3,2021-01-12,2025-01-06
+Samuel (City),Manhattan,377.05,20,4,3,2022-03-14,2024-01-15
+Metro North Plaza,Manhattan,181.01,34,4,3,2020-11-12,2025-01-29
+Tapscott Street Rehab,Brooklyn,354.03,16,4,2,2020-11-19,2023-01-29
+Eastchester Gardens,Bronx,034.04,112,4,3,2023-02-24,2025-02-03
+Stuyvesant Gardens I,Brooklyn,221.01,132,4,2,2021-02-20,2022-01-15
+Stuyvesant Gardens I,Brooklyn,221.02,32,4,2,2021-02-20,2022-01-15
+Sterling Place Rehabs (Sterling-Buffalo),Brooklyn,368.07,19,3,3,2022-02-25,2023-11-20
+Tapscott Street Rehab,Brooklyn,354.01,16,3,1,2022-01-29,2022-02-10
+Bay View,Brooklyn,092.08,70,3,2,2021-04-15,2023-02-24
+Twin Parks East (Site 9),Bronx,287.01,219,3,1,2020-12-14,2021-02-10
+Eastchester Gardens,Bronx,034.05,64,3,2,2024-01-08,2025-02-03
+Ocean Hill-Brownsville,Brooklyn,313.03,27,3,1,2022-12-05,2023-01-31
+Bedford-Stuyvesant Rehab,Brooklyn,311.01,29,3,3,2021-02-19,2023-11-30
+Park Rock Rehab,Brooklyn,351.08,4,3,2,2021-11-12,2023-02-04
+Clinton,Manhattan,123.07,0,3,1,2024-12-08,2025-03-12
+Park Rock Rehab,Brooklyn,351.07,8,3,2,2021-11-12,2023-02-04
+Samuel (City),Manhattan,377.25,16,3,2,2021-11-04,2023-01-28
+Metro North Plaza,Manhattan,181.03,111,3,3,2021-02-23,2024-11-25
+Tapscott Street Rehab,Brooklyn,354.05,16,2,2,2021-03-16,2022-03-04
+Harrison Avenue Rehab (Group B),Bronx,547.04,25,2,2,2021-11-30,2022-10-04
+Metro North Plaza,Manhattan,181.02,130,2,2,2020-11-12,2022-04-01
+Fiorentino Plaza,Brooklyn,207.11,16,2,2,2020-12-29,2021-10-28
+Fiorentino Plaza,Brooklyn,207.12,16,2,2,2020-12-29,2021-10-28
+Fiorentino Plaza,Brooklyn,207.13,32,2,2,2020-12-29,2021-10-28
+Union Avenue-East 166Th Street,Bronx,356.03,30,2,1,2021-03-18,2021-03-19
+Sackwern,Bronx,280.02,59,2,1,2023-12-25,2024-02-05
+Sackwern,Bronx,280.04,59,2,2,2020-10-25,2024-01-21
+Sackwern,Bronx,280.06,59,2,2,2021-01-26,2022-11-20
+Campos Plaza Ii,Manhattan,286.03,96,2,2,2021-12-04,2023-01-05
+South Bronx Area (Site 402),Bronx,305.01,30,2,2,2021-02-14,2022-12-03
+Ocean Hill-Brownsville,Brooklyn,313.05,16,2,1,2022-12-27,2023-02-09
+Upaca (Site 5),Manhattan,343.01,200,2,2,2023-03-30,2025-01-09
+Saratoga Village,Brooklyn,158.01,125,2,2,2022-12-10,2024-03-27
+Moore,Bronx,129.02,232,2,1,2023-02-03,2023-02-04
+Samuel (City),Manhattan,377.24,16,2,2,2022-03-14,2023-01-28
+Eastchester Gardens,Bronx,034.07,64,2,2,2024-01-08,2025-02-03
+Samuel (City),Manhattan,377.35,62,2,1,2023-01-24,2023-01-24
+Boulevard,Brooklyn,046.10,72,2,1,2020-12-02,2021-01-29
+Eastchester Gardens,Bronx,034.06,64,2,2,2024-01-08,2025-02-03
+Lenox Road-Rockaway Parkway,Brooklyn,348.02,22,2,2,2022-01-07,2023-02-09
+Samuel (City),Manhattan,377.14,18,2,2,2021-02-08,2024-03-18
+Williamsburg,Brooklyn,002.08,87,2,1,2020-10-27,2020-12-21
+Samuel (City),Manhattan,377.04,20,2,2,2021-02-19,2022-03-14
+Williamsburg,Brooklyn,002.07,96,2,1,2020-10-27,2020-12-21
+Samuel (City),Manhattan,377.44,10,2,2,2020-12-09,2022-02-09
+Sterling Place Rehabs (Sterling-Buffalo),Brooklyn,368.01,10,2,2,2022-12-27,2023-11-16
+Samuel (City),Manhattan,377.45,10,2,2,2021-02-14,2023-02-10
+Williamsburg,Brooklyn,002.03,68,2,1,2020-12-31,2021-05-04
+Howard Avenue-Park Place,Brooklyn,365.03,9,2,2,2021-02-20,2023-01-09
+Union Avenue-East 166Th Street,Bronx,356.05,18,2,2,2022-02-15,2022-12-28
+Eastchester Gardens,Bronx,034.08,64,2,2,2021-03-05,2024-01-08
+Samuel (City),Manhattan,377.34,20,1,1,2023-01-11,2023-01-11
+Samuel (City),Manhattan,377.32,10,1,1,2022-01-19,2022-01-19
+Union Avenue-East 166Th Street,Bronx,356.04,18,1,1,2022-03-01,2022-03-01
+Park Rock Rehab,Brooklyn,351.04,19,1,1,2022-02-14,2022-02-14
+Park Rock Rehab,Brooklyn,351.03,16,1,1,2021-11-12,2021-11-12
+Park Rock Rehab,Brooklyn,351.06,31,1,1,2021-11-12,2021-11-12
+Samuel (City),Manhattan,377.37,10,1,1,2024-02-15,2024-02-15
+Harrison Avenue Rehab (Group B),Bronx,547.01,52,1,1,2022-11-15,2022-11-15
+Park Rock Rehab,Brooklyn,351.02,16,1,1,2021-11-12,2021-11-12
+Samuel (City),Manhattan,377.11,14,1,1,2022-01-23,2022-01-23
+Samuel (City),Manhattan,377.31,10,1,1,2022-01-19,2022-01-19
+Samuel (City),Manhattan,377.19,15,1,1,2023-03-14,2023-03-14
+Samuel (City),Manhattan,377.15,13,1,1,2023-02-07,2023-02-07
+Samuel (City),Manhattan,377.09,15,1,1,2021-01-05,2021-01-05
+Samuel (City),Manhattan,377.07,19,1,1,2023-11-30,2023-11-30
+Samuel (City),Manhattan,377.06,20,1,1,2023-02-05,2023-02-05
+Ralph Avenue Rehab,Brooklyn,352.03,26,1,1,2023-02-17,2023-02-17
+Ralph Avenue Rehab,Brooklyn,352.05,26,1,1,2022-02-11,2022-02-11
+Stebbins Avenue-Hewitt Place,Bronx,353.02,54,1,1,2021-01-06,2021-01-06
+Tapscott Street Rehab,Brooklyn,354.02,28,1,1,2022-01-07,2022-01-07
+Sterling Place Rehabs (Sterling-Buffalo),Brooklyn,368.06,20,1,1,2021-02-10,2021-02-10
+Sterling Place Rehabs (Saint Johns-Sterling),Brooklyn,366.01,19,1,1,2021-02-02,2021-02-02
+Howard Avenue-Park Place,Brooklyn,365.06,27,1,1,2023-01-11,2023-01-11
+Tapscott Street Rehab,Brooklyn,354.04,20,1,1,2020-11-16,2020-11-16
+Lenox Road-Rockaway Parkway,Brooklyn,348.03,23,1,1,2022-02-23,2022-02-23
+Williamsburg,Brooklyn,002.01,88,1,1,2020-12-31,2020-12-31
+Lenox Road-Rockaway Parkway,Brooklyn,348.01,29,1,1,2023-02-04,2023-02-04
+Manhattanville,Manhattan,081.06,207,1,1,2020-11-16,2020-11-16
+Manhattanville,Manhattan,081.04,214,1,1,2020-11-16,2020-11-16
+Manhattanville,Manhattan,081.02,213,1,1,2023-11-29,2023-11-29
+Edenwald,Bronx,057.20,107,1,1,2021-03-08,2021-03-08
+Edenwald,Bronx,057.09,24,1,1,2021-11-22,2021-11-22
+Edenwald,Bronx,057.08,110,1,1,2021-11-22,2021-11-22
+Eastchester Gardens,Bronx,034.09,64,1,1,2024-01-08,2024-01-08
+Eastchester Gardens,Bronx,034.03,112,1,1,2025-01-14,2025-01-14
+Harlem River,Manhattan,003.02,69,1,1,2021-01-07,2021-01-07
+Harlem River,Manhattan,003.01,97,1,1,2022-01-19,2022-01-19
+Williamsburg,Brooklyn,002.20,92,1,1,2020-10-30,2020-10-30
+Williamsburg,Brooklyn,002.19,87,1,1,2020-10-30,2020-10-30
+Williamsburg,Brooklyn,002.18,68,1,1,2020-10-30,2020-10-30
+Williamsburg,Brooklyn,002.17,68,1,1,2020-10-30,2020-10-30
+Williamsburg,Brooklyn,002.16,80,1,1,2020-10-30,2020-10-30
+Williamsburg,Brooklyn,002.15,95,1,1,2020-10-30,2020-10-30
+Williamsburg,Brooklyn,002.14,95,1,1,2021-02-01,2021-02-01
+Williamsburg,Brooklyn,002.13,80,1,1,2021-02-01,2021-02-01
+Williamsburg,Brooklyn,002.09,88,1,1,2020-11-12,2020-11-12
+Williamsburg,Brooklyn,002.06,91,1,1,2020-12-31,2020-12-31
+Williamsburg,Brooklyn,002.05,83,1,1,2020-12-31,2020-12-31
+Williamsburg,Brooklyn,002.04,68,1,1,2020-12-31,2020-12-31
+Manhattanville,Manhattan,081.05,211,1,1,2020-11-16,2020-11-16
+Pink,Brooklyn,089.23,0,1,1,2023-03-02,2023-03-02
+Marshall Plaza,Manhattan,344.01,180,1,1,2022-12-24,2022-12-24
+Bay View,Brooklyn,092.10,70,1,1,2021-04-22,2021-04-22
+Ocean Hill-Brownsville,Brooklyn,313.02,19,1,1,2023-10-09,2023-10-09
+Ocean Hill-Brownsville,Brooklyn,313.01,48,1,1,2022-12-27,2022-12-27
+Crown Heights,Brooklyn,312.02,15,1,1,2023-11-08,2023-11-08
+Campos Plaza Ii,Manhattan,286.04,128,1,1,2021-12-04,2021-12-04
+Sackwern,Bronx,280.07,59,1,1,2021-02-14,2021-02-14
+Williamsburg,Brooklyn,002.02,83,1,1,2020-12-31,2020-12-31
+Eagle Avenue-East 163Rd Street,Bronx,224.01,66,1,1,2022-03-09,2022-03-09
+Fiorentino Plaza,Brooklyn,207.10,16,1,1,2020-12-29,2020-12-29
+Fiorentino Plaza,Brooklyn,207.09,16,1,1,2020-12-29,2020-12-29
+Fenimore-Lefferts,Brooklyn,205.14,2,1,1,2020-10-30,2020-10-30
+Bailey Avenue-West 193Rd Street,Bronx,202.01,233,1,1,2022-03-26,2022-03-26
+Fort Independence Street-Heath Avenue,Bronx,197.01,344,1,1,2023-03-29,2023-03-29
+1010 East 178Th Street,Bronx,180.01,220,1,1,2022-03-14,2022-03-14
+West Brighton Ii,Queens,175.12,16,1,1,2023-02-05,2023-02-05
+Reid Apartments,Brooklyn,167.01,230,1,1,2023-11-10,2023-11-10
+Ocean Hill Apartments,Brooklyn,162.02,81,1,1,2024-03-04,2024-03-04
+Bethune Gardens,Manhattan,160.01,210,1,1,2023-01-03,2023-01-03
+Harlem River Ii,Manhattan,147.08,116,1,1,2021-12-03,2021-12-03
+Boston Secor,Bronx,138.01,148,1,1,2023-01-31,2023-01-31
+White,Manhattan,124.01,248,1,1,2023-12-24,2023-12-24
+Mott Haven,Bronx,121.09,0,1,1,2023-04-24,2023-04-24
+Sackwern,Bronx,280.03,59,1,1,2024-01-21,2024-01-21

@@ -1,0 +1,124 @@
+/* VOICE   news feature, serious and plain
+   IDEA    a newspaper graphics page: text passes over a full-bleed map
+   PICTURE the 3D map of NYCHA buildings, filling the whole screen
+   COLOUR  white ground, near-black ink, cold blues for outage counts, one hot red for named buildings
+   TYPE    Archivo (headline, labels, figures) + Source Serif 4 (reading text)
+   LAYOUT  map full screen; text centered in see-through blocks that scroll over it */
+:root {
+  --ink: #111;
+  --muted: #4a4a4a;
+  --rule: #d9d9d9;
+  --bg: #fff;
+  --glass: rgba(255, 255, 255, .72);
+  --c1: #fbbf2e; --c2: #f2711f; --c5: #c9201b; --c10: #6b0000;
+  --zero: #d6d8db;
+  --hot: #b3000c;
+  --sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --serif: "Source Serif 4", Georgia, serif;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font: 18px/1.6 var(--serif); overflow-x: clip; }
+[hidden] { display: none !important; }
+
+/* ---------- Scrolly: sticky map, centered see-through text over it ---------- */
+#scrolly { position: relative; }
+.sticky { position: sticky; top: 0; height: 100vh; height: 100svh; z-index: 0; }
+#map { position: absolute; inset: 0; }
+.steps { position: relative; z-index: 1; margin-top: -100vh; margin-top: -100svh; padding: 0 16px 40vh; pointer-events: none; }
+.head, .step { width: min(560px, 100%); margin-left: auto; margin-right: auto; pointer-events: auto;
+               background: var(--glass); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); padding: 24px 28px; }
+.head { margin-top: 18vh; margin-bottom: 40vh; text-align: left; }
+.head h1 { font: 800 54px/1.02 var(--sans); font-stretch: 85%; letter-spacing: -0.02em; margin: 0 0 18px; }
+.dek { font-size: 20px; line-height: 1.5; margin: 0 0 18px; }
+.byline { font: 500 15px/1.4 var(--sans); margin: 0; }
+
+.step { margin-bottom: 55vh; opacity: .35; transition: opacity .35s; }
+.step.is-active { opacity: 1; }
+.step p { margin: 0 0 12px; }
+.step p:last-child { margin-bottom: 0; }
+.step h2 { font: 700 26px/1.12 var(--sans); font-stretch: 85%; letter-spacing: -0.01em; margin: 0 0 12px; }
+.figure { font: 800 76px/1 var(--sans); font-stretch: 80%; letter-spacing: -0.03em; color: var(--hot); margin: 0 0 6px !important; }
+.step b.n { font-family: var(--sans); font-weight: 700; color: var(--hot); }
+.step b.hot { font-family: var(--sans); font-weight: 700; color: var(--hot); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.step .note { font: 13px/1.4 var(--sans); color: var(--muted); margin-top: 10px; }
+.step-explore { margin-bottom: 30vh; }
+
+/* Borough table: name, work orders bar, share of buildings hit */
+.boro-table { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 7px 12px; align-items: center; font: 14px/1.2 var(--sans); }
+.boro-table .h { font-size: 13px; color: var(--muted); padding-bottom: 2px; border-bottom: 1px solid var(--ink); }
+.boro-table .h:nth-child(3) { text-align: right; }
+.boro-table .bar { display: flex; align-items: center; gap: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.boro-table .bar i { display: block; height: 14px; background: var(--c5); }
+.boro-table .pct { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.boro-table .name { font-weight: 600; white-space: nowrap; }
+
+/* ---------- Map furniture: flat, square, hairline edges ---------- */
+.legend { position: absolute; z-index: 2; top: 20px; left: 20px; background: var(--bg); padding: 10px 12px 8px;
+          font: 13px/1.3 var(--sans); border: 1px solid var(--ink); }
+.legend b { display: block; font-weight: 600; margin-bottom: 7px; }
+.legend .ramp { display: grid; grid-template-columns: repeat(5, 46px); }
+.legend .ramp i { display: block; height: 10px; }
+.legend .ramp span { display: block; padding-top: 3px; color: var(--muted); }
+
+.explore-bar { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); bottom: 34px; justify-content: center; display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+               background: var(--bg); border: 1px solid var(--ink); padding: 10px 12px; font: 14px/1 var(--sans); width: max-content; max-width: calc(100vw - 32px); }
+.explore-bar label { font-weight: 600; }
+.explore-bar input { font: 16px var(--sans); border: 1px solid var(--ink); border-radius: 0; padding: 6px 9px; height: 34px; width: 210px; }
+.seg { display: flex; align-items: center; gap: 8px; }
+.seg .btns { display: flex; }
+.seg button, #toggle3d { font: 600 14px var(--sans); border: 1px solid var(--ink); background: var(--bg); color: var(--ink);
+                         min-width: 40px; height: 34px; padding: 0 10px; cursor: pointer; border-radius: 0; }
+.seg button + button { border-left: 0; }
+.seg button.on { background: var(--ink); color: var(--bg); }
+.seg button:hover:not(.on), #toggle3d:hover { background: #eee; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* ---------- Building history ---------- */
+.card { position: absolute; z-index: 3; right: 20px; top: 20px; width: 310px; max-height: calc(100% - 100px); overflow-y: auto;
+        background: var(--bg); border: 1px solid var(--ink); padding: 16px 18px 18px; font: 14px/1.45 var(--sans); }
+.card h3 { margin: 0 24px 2px 0; font-size: 19px; font-weight: 700; line-height: 1.15; }
+.card .sub { color: var(--muted); margin-bottom: 14px; }
+.card .count { display: flex; align-items: baseline; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
+.card .count strong { font-size: 44px; font-weight: 800; font-stretch: 80%; line-height: 1; color: var(--c10); }
+.card .close { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: 0; background: none; font-size: 22px; cursor: pointer; color: var(--ink); }
+.card .tops { margin: 8px 0 0; padding: 0; list-style: none; }
+.card .tops li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--rule); }
+.card h4 { font-size: 13px; font-weight: 600; margin: 12px 0 18px; }
+.card .bars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; height: 64px; align-items: end; border-bottom: 1px solid var(--ink); }
+.card .bars div { background: var(--c5); position: relative; min-height: 0; }
+.card .bars div span { position: absolute; bottom: 100%; left: 0; right: 0; text-align: center; font-size: 13px; padding-bottom: 2px; }
+.card .lbl { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; font-size: 13px; color: var(--muted); text-align: center; padding-top: 4px; }
+.card .dates { margin-top: 14px; columns: 2; font-size: 13px; color: #333; }
+
+.tip .maplibregl-popup-content, .tip .mapboxgl-popup-content { font: 13px/1.4 var(--sans); padding: 7px 10px; border-radius: 0; border: 1px solid var(--ink); box-shadow: none; }
+.tip .maplibregl-popup-tip, .tip .mapboxgl-popup-tip { display: none; }
+
+/* ---------- About the data: full-width band, three columns ---------- */
+.method { border-top: 1px solid var(--ink); padding: 40px max(36px, 4vw) 80px; font-size: 16px; line-height: 1.55; color: #222; }
+.method h2 { font: 700 26px/1.1 var(--sans); font-stretch: 85%; margin: 0 0 24px; }
+.method .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; max-width: 1240px; }
+.method h3 { font: 600 16px var(--sans); margin: 0 0 6px; }
+.method p { margin: 0; }
+
+@media (max-width: 900px) {
+  .method .cols { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}
+@media (max-width: 700px) {
+  .head, .step { padding: 18px; font-size: 17px; }
+  .head h1 { font-size: 40px; }
+  .figure { font-size: 58px; }
+  .legend { left: 12px; top: 12px; }
+  .legend .ramp { grid-template-columns: repeat(5, 40px); }
+  .explore-bar { left: 12px; right: 12px; bottom: 12px; transform: none; width: auto; }
+  .explore-bar input { width: 100%; }
+  .card { left: 12px; right: 12px; width: auto; top: 84px; max-height: 50%; }
+}
+@media (prefers-reduced-motion: reduce) { .step { transition: none; } }
+
+/* Draggable map: show a grab hand over open map */
+#map .maplibregl-canvas-container.maplibregl-interactive, #map .mapboxgl-canvas-container.mapboxgl-interactive { cursor: grab; }
+#map .maplibregl-canvas-container.maplibregl-interactive:active, #map .mapboxgl-canvas-container.mapboxgl-interactive:active { cursor: grabbing; }
+.legend-note { display: block; margin-top: 6px; font-size: 13px; color: var(--muted); }
+.legend .key { display: grid; grid-template-columns: 18px auto 18px auto; gap: 10px; align-items: end; }
+.legend .key span { color: var(--ink); font-size: 13px; line-height: 1.25; }
