@@ -1,7 +1,5 @@
 # NYCHA heat and hot water outages
 
-By Amanda Fernandez
-
 A searchable database of building-wide heat and hot water outages in New York City Housing Authority buildings.
 
 **Live database:** https://amandamiriamfernandez.github.io/NYCHA-Heat-Outages/database/

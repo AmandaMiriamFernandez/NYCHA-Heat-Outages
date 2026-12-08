@@ -15,7 +15,6 @@ h1 { font-size: 30px; line-height: 1.1; margin: 0 0 6px; letter-spacing: -0.01em
 .intro p { margin: 0 0 10px; }
 .intro a { color: var(--accent); }
 .intro b { font-variant-numeric: tabular-nums; }
-.byline { font-size: 14px; font-weight: 600; margin: 0 0 14px; }
 .notice { font-size: 14px; line-height: 1.5; max-width: 820px; }
 .notice p { margin: 0 0 4px; }
 .notice ul { margin: 0; padding-left: 18px; }
@@ -58,7 +57,6 @@ td.dev { min-width: 120px; }
 <body>
 <div class="wrap">
   <h1>NYCHA heat and hot water outage records</h1>
-  <p class="byline">By Amanda Fernandez</p>
   <div class="intro">
     <p>When a whole NYCHA building loses heat or hot water, the New York City Housing Authority records it. This database brings those records together, so you can look up any development, street or building and see how often its tenants have gone without heat or hot water.</p>
     <p>It draws on two sources. The first is NYCHA's own repair records: <b data-n="foil"></b> work orders for building-wide heat and hot water outages from October 2020 to November 2025, released under a public records request (FOIL LS-2025-1421613). The second is <a href="https://my.nycha.info/Outages/Outages.aspx" target="_blank" rel="noopener">NYCHA's public outage site</a>, where the authority posts outages and when service came back. The site keeps a history of past outages. In February 2026 I built a scraper that downloaded that history, which goes back to October 2024, and has added new reports twice a day since, at 8 a.m. and 10 p.m., so the database keeps growing; it now holds <b data-n="site"></b> of them.</p>
